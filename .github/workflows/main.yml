@@ -4,9 +4,9 @@ run-name: ${{ github.actor }} - ${{ github.ref_name}} -${{ github.sha }}
 
 on:
   push:
-    branches: ["main"]
+    branches: ["develop"]
   pull_request:
-    branches: ["main"]
+    branches: ["develop"]
 
 env:
   PythonVersion: 3.8
@@ -57,15 +57,15 @@ jobs:
           path: ./src
 
       - name: Upload helm artifacts
-        if: github.ref_name == 'main'
+        if: github.ref_name == 'develop'
         uses: actions/upload-artifact@v4
         with:
           name: helm-artifacts
-          path: ./helm-charts
+          path: ./helm-charts/todoapp
 
   docker-ci:
     runs-on: ubuntu-22.04
-    if: ${{ github.ref_name == 'main' }}
+    if: ${{ github.ref_name == 'develop' }}
     needs: python-ci
     steps:
       - uses: actions/download-artifact@v4
@@ -89,13 +89,13 @@ jobs:
 
   helm-ci:
     runs-on: ubuntu-22.04
-    if: github.ref_name == 'main'
+    if: github.ref_name == 'develop'
     needs: python-ci
     steps:
       - uses: actions/download-artifact@v4
         with:
           name: helm-artifacts
-          path: .
+          path: ./helm-charts/todoapp
 
       - name: Set up Helm
         uses: azure/setup-helm@v5
